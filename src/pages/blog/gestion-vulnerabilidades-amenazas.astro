@@ -1,0 +1,106 @@
+---
+import '../../styles/global.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Reflexión del Módulo 2 sobre HostedScan, KEV, NVD, evaluación de alertas y superficie de ataque en el caso Meridiano Industrial." />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<link rel="canonical" href="https://yzakr.github.io/blog-personal/blog/gestion-vulnerabilidades-amenazas/" />
+		<title>Del hallazgo a la decisión — Rolando Valenzuela</title>
+	</head>
+	<body>
+		<header class="site-header shell">
+			<a class="brand" href={base}>RV<span>.</span></a>
+			<a class="back-link" href={base}>← Todas las entradas</a>
+		</header>
+
+		<main class="article-shell">
+			<article>
+				<header class="article-header">
+					<p class="eyebrow">Blog #2 · Gestión de Vulnerabilidades y Amenazas</p>
+					<h1>Del hallazgo<br /><em>a la decisión</em></h1>
+					<div class="article-byline">
+						<span>Rolando Valenzuela</span>
+						<time datetime="2026-11-15">15 de noviembre de 2026</time>
+					</div>
+				</header>
+
+				<div class="article-body">
+					<p class="dropcap">Si un escáner me devuelve 32 alertas y tengo una sola ventana de mantenimiento, ¿qué cambio tendría sentido pedir primero? En el <a href={`${base}blog/gestion-activos-riesgo/`}>Módulo 1</a> partí del inventario para entender qué servicio depende de cada activo y quién responde por él. En este módulo volví a esas preguntas al escanear una aplicación, consultar vulnerabilidades explotadas, evaluar alertas de red y revisar la superficie de ataque de una planta ficticia. En cada práctica, la parte más difícil fue explicar qué decisión podía sostener con la evidencia disponible.</p>
+
+					<h2>Volver a las respuestas del escáner</h2>
+
+					<p>En la práctica de HostedScan preparé una instancia de Google Gruyere, una aplicación web de laboratorio, y ejecuté un escaneo pasivo de ZAP. El reporte nuevo registró 32 ocurrencias agrupadas en siete tipos de alerta. Al revisar las URL, encontré diez ocurrencias dentro de mi instancia y cinco tipos de alerta respaldados por esas respuestas. El rastreador había llegado a rutas generales a pesar de las restricciones que configuré. Tuve que revisar el alcance que realmente cubrió la herramienta antes de usar sus resultados para proponer cambios.</p>
+
+					<p>Uno de los hallazgos fue la ausencia de una política de seguridad de contenido (CSP). La alerta señala la falta de una cabecera que ayuda a limitar qué recursos puede cargar el navegador. Si encontrara algo similar en una aplicación propia con contenido de usuarios, empezaría probando la política en modo de reporte. Eso me dejaría identificar dependencias legítimas antes de aplicar el bloqueo. Después revisaría las cabeceras y probaría los flujos de la aplicación. En SRE, esa segunda comprobación importa tanto como la primera: me interesa saber si el cambio redujo la exposición y si la gente todavía puede usar el servicio.</p>
+
+					<h2>Una vulnerabilidad conocida cambia la urgencia</h2>
+
+					<p>En Meridiano Industrial usé el catálogo KEV de CISA junto con la base de datos NVD. KEV me indicaba que se había documentado explotación en el mundo real. NVD me ayudaba a revisar la severidad y a buscar modelos, versiones y condiciones que correspondieran con el inventario. Encontrar al fabricante en el catálogo apenas empezaba la investigación: una coincidencia de nombre podía llevarme a un producto distinto del que sostenía la línea.</p>
+
+					<p>El caso de Rockwell, CVE-2021-22681, me puso ante una decisión que rara vez aparece en el tablero de alertas. El aviso indica que la falla requiere medidas de defensa en profundidad porque no puede resolverse con un parche. Para la planta simulada propuse segmentar el acceso a los controladores, restringir quién podía comunicarse con ellos y vigilar los cambios. Si la operación exigiera mantener un riesgo residual hasta el paro programado, documentaría quién puede aceptarlo, cuándo vence la decisión y qué hallazgos obligarían a adelantar la intervención.</p>
+
+					<blockquote>Antes de pedir una ventana de cambio, quiero poder explicar qué acceso voy a reducir y desde dónde comprobaré que quedó cerrado.</blockquote>
+
+					<h2>Mirar la planta desde internet</h2>
+
+					<p>En la práctica de gestión de superficie de ataque trabajé con un panel sintético que representaba datos de descubrimiento externo de Censys. Al cruzar sus 19 hosts con el inventario del escenario, encontré diez sin registro equivalente. El sitio corporativo era público por diseño, mientras que el portal de reportes tenía un certificado vigente y permitía consultar datos sin autenticarse. Ver los dos casos juntos me ayudó a separar el cifrado de la decisión sobre quién debe tener acceso.</p>
+
+					<p>El módulo Siemens CP 1543-1 me obligó a precisar la evidencia. El firmware observado coincidía con una versión afectada por CVE-2016-8562. La ficha de NVD describe una condición vinculada con SNMP y el panel mostraba S7comm en TCP/102. Con esos datos podía sostener dos acciones: retirar el acceso directo desde internet por la función industrial del equipo y verificar por separado si la ruta SNMP era accesible desde redes internas o de proveedores. Después del cambio, repetiría la revisión desde fuera y pediría al equipo de planta comprobar que el servicio sigue operando.</p>
+
+					<h2>Qué puede demostrar una alerta</h2>
+
+					<p>Los laboratorios de evaluación de alertas me ayudaron a aplicar la misma disciplina a una investigación. En Wireshark reconstruí una descarga HTTP cuyo nombre sugería Nimda. La inspección del objeto recuperado, sin ejecutarlo, mostró cadenas asociadas al intérprete de comandos de Windows. En Security Onion, revisé una solicitud de inyección SQL y los datos que devolvió el servidor. También reconstruí texto a partir de etiquetas hexadecimales en consultas DNS. En este último caso, el contenido observado en las consultas dio sustento a la conclusión de exfiltración dentro del laboratorio.</p>
+
+					<p>Esta diferencia entre detectar exposición e investigar actividad también aparece en un caso real. En septiembre de 2025, Cisco informó de ataques contra equipos ASA con servicios web de VPN habilitados. Su investigación encontró indicios sólidos de que en la campaña se usaron CVE-2025-20333 y CVE-2025-20362. Si operara un equipo afectado, el aviso abriría dos trabajos en paralelo: interrumpir la vía de acceso con una actualización y buscar evidencia de actividad previa mientras conservo los registros disponibles. Una prueba de versión posterior al cambio respondería solo la primera pregunta.</p>
+
+					<h2>Cómo lo llevaría a infraestructura y SRE</h2>
+
+					<p>Empezaría con un servicio que ya tenga un responsable y una rutina de cambios. Para cada hallazgo registraría la observación concreta, el alcance comprobado, la dependencia operativa y la prueba que permitiría cerrar el caso. Si una interfaz administrativa queda pública por error, mi primer cambio sería restringirla. Probaría desde fuera que dejó de responder y desde la red de gestión que el equipo autorizado puede seguir trabajando. Si el parche requiere otra ventana, el hallazgo conservaría su responsable y una fecha de revisión.</p>
+
+					<p>Así entiendo ahora la gestión continua del CIS Control 7. Programar escaneos es una parte del trabajo. También hace falta revisar qué cambió, cuáles excepciones siguen vigentes y qué correcciones esperan una segunda verificación. Después de cada intervención quiero tomarme unos minutos para escribir qué supuse, qué pude comprobar y qué haría antes la próxima vez. El ejercicio de Gruyere ya me dejó una pregunta para esa revisión: ¿el alcance que configuré coincide con lo que la herramienta realmente observó?</p>
+
+					<section class="references" aria-labelledby="references-title">
+						<h2 id="references-title">Fuentes y actividades retomadas</h2>
+						<p>Retomé mis reportes de Herramienta 2 (HostedScan y Google Gruyere), Herramienta 3 (KEV y NVD), Herramienta 4 (gestión de superficie de ataque) y Actividad 8 (laboratorios 27.2.10 y 27.2.12). Meridiano Industrial y las capturas de tráfico de Cisco corresponden a escenarios de práctica.</p>
+						<ul>
+							<li>Google. (2017). <a href="https://google-gruyere.appspot.com/"><cite>Web Application Exploits and Defenses</cite></a>.</li>
+							<li>HostedScan Security. (s. f.). <a href="https://hostedscan.com/owasp-vulnerability-scan"><cite>OWASP ZAP Online Scan</cite></a>.</li>
+							<li>ZAP Development Team. (s. f.). <a href="https://www.zaproxy.org/docs/alerts/10038-1/"><cite>Content Security Policy (CSP) Header Not Set</cite></a>.</li>
+							<li>Cybersecurity and Infrastructure Security Agency. (s. f.). <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"><cite>Known Exploited Vulnerabilities Catalog</cite></a>.</li>
+							<li>Cybersecurity and Infrastructure Security Agency. (2021). <a href="https://www.cisa.gov/news-events/ics-advisories/icsa-21-056-03"><cite>Rockwell Automation Studio 5000 Logix Designer</cite></a> (ICSA-21-056-03).</li>
+							<li>National Institute of Standards and Technology. (s. f.). National Vulnerability Database. Fichas <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-22681">CVE-2021-22681</a> y <a href="https://nvd.nist.gov/vuln/detail/CVE-2016-8562">CVE-2016-8562</a>.</li>
+							<li>Censys. (s. f.). <a href="https://docs.censys.com/docs/internet-scanning"><cite>Internet Scanning</cite></a>.</li>
+							<li>Wireshark Foundation. (s. f.). <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html"><cite>Following Protocol Streams</cite></a>.</li>
+							<li>Cisco. (2025). <a href="https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks"><cite>Continued Attacks Against Cisco Firewalls</cite></a>.</li>
+							<li>Center for Internet Security. (s. f.). <a href="https://www.cisecurity.org/controls/continuous-vulnerability-management"><cite>CIS Critical Security Control 7: Continuous Vulnerability Management</cite></a>.</li>
+						</ul>
+					</section>
+
+					<div class="article-end" aria-hidden="true"><span></span><span></span><span></span></div>
+				</div>
+			</article>
+		</main>
+
+		<footer class="site-footer shell">
+			<p>© 2026 Rolando Valenzuela</p>
+			<a href={base}>Volver al inicio ↑</a>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.article-header h1 { font-size: clamp(3.2rem, 8vw, 6.4rem); line-height: 0.98; }
+	.references { padding-top: 1rem; border-top: 1px solid var(--line); margin-top: 4rem; }
+	.references h2 { margin-top: 1.5rem; }
+	.references p, .references li { font-size: 1rem; line-height: 1.65; }
+	.references ul { padding-left: 1.2rem; }
+	.references li { margin-bottom: 1rem; }
+</style>
