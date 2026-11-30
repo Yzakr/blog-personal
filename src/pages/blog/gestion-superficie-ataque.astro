@@ -1,0 +1,92 @@
+---
+import '../../styles/global.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Reflexión final sobre gestión de superficie de ataque, el laboratorio Meridiano Industrial y el programa de exposición de Vanguard Health Technologies." />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<link rel="canonical" href="https://yzakr.github.io/blog-personal/blog/gestion-superficie-ataque/" />
+		<title>Lo que quedó expuesto — Rolando Valenzuela</title>
+	</head>
+	<body>
+		<header class="site-header shell">
+			<a class="brand" href={base}>RV<span>.</span></a>
+			<a class="back-link" href={base}>← Todas las entradas</a>
+		</header>
+
+		<main class="article-shell">
+			<article>
+				<header class="article-header">
+					<p class="eyebrow">Blog #3 · Gestión de las superficies de ataque</p>
+					<h1>Lo que quedó <em>expuesto</em></h1>
+					<div class="article-byline">
+						<span>Rolando Valenzuela</span>
+						<time datetime="2026-11-29">29 de noviembre de 2026</time>
+					</div>
+				</header>
+
+				<div class="article-body">
+					<p class="dropcap">En el ejercicio de Meridiano Industrial, un servicio tenía un certificado vigente y dejaba consultar reportes sin autenticación. En ese momento me di cuenta de que había usado una señal sobre el cifrado para dar por resuelta una pregunta sobre el acceso. En el <a href={`${base}blog/gestion-vulnerabilidades-amenazas/`}>Blog #2</a> me preguntaba qué vulnerabilidad atender cuando solo tengo una ventana de mantenimiento. Este módulo me hizo retroceder un paso. Antes de pedir esa ventana, quiero saber qué quedó al alcance de otros, quién autorizó ese acceso y qué pasaría si lo retiro.</p>
+
+					<h2>Lo que el inventario no alcanzaba a ver</h2>
+
+					<p>La actividad más reveladora para mí fue Herramienta #4, gestión de superficies de ataque con Censys, KEV y NVD. En el panel simulado de Meridiano comparé 19 equipos visibles desde internet con el inventario del caso. Diez quedaron sin un registro equivalente y dos equipos industriales aparecían accesibles desde fuera. La parte difícil fue decidir qué significaba cada diferencia. El portal público formaba parte del servicio esperado. En los reportes, el acceso sin autenticación justificaba revisar quién debía poder consultarlos. Para recomendar un cambio me hizo falta entender la función de cada publicación.</p>
+
+					<p>Los capítulos de Kaufmann sobre gestión de la exposición y CTEM, asignados en la semana 8, me dieron un marco para entender por qué hay que repetir esa comparación cuando cambia el entorno. En la semana 9, el mapeo y la clasificación de activos de Eddings y Kaufmann me ayudaron a llevar la pregunta al dueño del servicio. Usaría las señales externas de DNS y certificados junto con el inventario de nube y las publicaciones autorizadas. Si aparece un nombre que desconozco, anotaría cuándo y dónde se observó y confirmaría su pertenencia y su función antes de registrarlo como un activo propio. Un registro interno y una observación externa pueden ser correctos en fechas o alcances distintos.</p>
+
+					<h2>Qué atendería antes del paro</h2>
+
+					<p>En Meridiano, revisar NVD me permitió distinguir entre una versión potencialmente afectada y las condiciones necesarias para que la vulnerabilidad aplicara. KEV aportó evidencia de explotación en el mundo real. La semana 10 añadió EPSS, que estima la probabilidad de observar explotación de una vulnerabilidad en los próximos 30 días. Integraría esas señales con la severidad técnica, el acceso al equipo y su función en planta. La presencia de un equipo industrial en internet ya justificaba revisar el acceso, incluso mientras seguía pendiente confirmar una vulnerabilidad concreta.</p>
+
+					<p>Mi decisión para el escenario fue restringir primero la exposición innecesaria, comprobar que la línea siguiera operando y preparar los cambios que sí requerían el paro programado. La ficha conjunta de CISA y otras agencias sobre tecnología operativa, publicada en mayo de 2025, recomienda identificar los activos visibles desde internet y retirar las exposiciones involuntarias. Al llevar esa recomendación al laboratorio entendí por qué el orden importa. Reducir un acceso innecesario puede ser viable hoy, mientras que intervenir un equipo que sostiene la producción requiere coordinar una ventana y preparar una prueba de continuidad.</p>
+
+					<h2>De una observación a un cambio verificable</h2>
+
+					<p>En Construye Proyecto #3 retomamos Vanguard Health Technologies, la empresa ficticia de telemedicina de los proyectos anteriores. Propusimos un piloto de 90 días para telemedicina, expediente clínico electrónico y una clínica asociada. Las lecturas de Eddings y Kaufmann sobre medir y reducir la superficie me hicieron volver al ejemplo del recurso de soporte que se vuelve público después de un cambio. En el escenario ilustrativo pasaron tres horas entre el cambio registrado y la confirmación de la exposición. Para poder medir ese tiempo en la práctica necesito una bitácora confiable, un activo reconocible y alguien capaz de confirmar el alcance. Después del cambio aprobado, seguridad verificaría el acceso y el dueño comprobaría la continuidad del servicio.</p>
+
+					<p>La semana 11 puso la automatización y la IA en ese mismo contexto. En mi trabajo de infraestructura y SRE empezaría automatizando la comparación entre el inventario y la configuración observada después de cada despliegue. Si se detecta un acceso nuevo, el aviso incluiría el servicio, la hora y la referencia al cambio. Usaría IA para resumir la evidencia de un ticket y conservaría las fuentes para revisarlas. La decisión de restringir un acceso que puede afectar la atención seguiría bajo revisión del equipo responsable. El marco de NIST sobre riesgos de IA me ayudó a pensar en la revisión humana y la trazabilidad como parte del diseño.</p>
+
+					<h2>El hábito que quiero conservar</h2>
+
+					<p>En el <a href={`${base}blog/gestion-activos-riesgo/`}>Módulo 1</a> aprendí a relacionar un activo con su responsable y con el servicio que sostiene. En el Módulo 2 empecé a pedir evidencia para decidir qué corregir primero. En el Módulo 3 entendí que también necesito comprobar qué cambió con cada despliegue. Quiero incorporar esa comprobación a mis revisiones de cambios. Si un servicio queda público por error, me interesa poder mostrar desde fuera que el acceso quedó restringido y, desde el lado de operación, que quienes dependen del servicio pueden seguir usándolo. Esa doble verificación es lo que ahora incluiría desde el principio en la definición del cambio.</p>
+
+					<section class="references" aria-labelledby="references-title">
+						<h2 id="references-title">Fuentes y actividades retomadas</h2>
+						<p>Meridiano Industrial y Vanguard Health Technologies son casos académicos de <a href="https://experiencia21.tec.mx/courses/709206/modules/items/44928226">Herramienta #4</a> y <a href="https://experiencia21.tec.mx/courses/709206/assignments/23667272">Construye Proyecto #3</a>, respectivamente.</p>
+						<ul>
+							<li>Kaufmann, M. J. (2024). <a href="https://www.oreilly.com/library/view/moving-from-vulnerability/9781098173241/"><cite>Moving from Vulnerability Management to Exposure Management</cite></a>, caps. 2 y 3. O’Reilly Media.</li>
+								<li>Eddings, R., y Kaufmann, M. J. (2025). <a href="https://www.oreilly.com/library/view/attack-surface-management/9781098165079/"><cite>Attack Surface Management</cite></a>, caps. 2, 4, 5, 7 y 9 a 11. O’Reilly Media.</li>
+							<li>Censys. <a href="https://docs.censys.com/docs/research-access-to-censys-data"><cite>Research Access to Censys Data</cite></a>.</li>
+							<li>CISA. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"><cite>Known Exploited Vulnerabilities Catalog</cite></a>. NIST. <a href="https://nvd.nist.gov/"><cite>National Vulnerability Database</cite></a>. FIRST. <a href="https://www.first.org/epss/"><cite>Exploit Prediction Scoring System</cite></a>.</li>
+							<li>CISA et al. (2025, 6 de mayo). <a href="https://www.cisa.gov/sites/default/files/2025-05/fact-sheet-primary-mitigations-to-reduce-cyber-threats-to-operational-technology-508c.pdf"><cite>Primary Mitigations to Reduce Cyber Threats to Operational Technology</cite></a>.</li>
+							<li>NIST. (2023). <a href="https://doi.org/10.6028/NIST.AI.100-1"><cite>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</cite></a>.</li>
+						</ul>
+					</section>
+
+					<div class="article-end" aria-hidden="true"><span></span><span></span><span></span></div>
+				</div>
+			</article>
+		</main>
+
+		<footer class="site-footer shell">
+			<p>© 2026 Rolando Valenzuela</p>
+			<a href={base}>Volver al inicio ↑</a>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.article-header h1 { font-size: clamp(3.2rem, 8vw, 6.4rem); line-height: 0.98; }
+	.references { padding-top: 1rem; border-top: 1px solid var(--line); margin-top: 4rem; }
+	.references h2 { margin-top: 1.5rem; }
+	.references p, .references li { font-size: 1rem; line-height: 1.65; }
+	.references ul { padding-left: 1.2rem; }
+	.references li { margin-bottom: 1rem; }
+</style>

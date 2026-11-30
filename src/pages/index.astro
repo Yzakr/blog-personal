@@ -30,8 +30,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 			<section class="posts" aria-labelledby="posts-title">
 				<div class="section-heading">
 					<h2 id="posts-title">Entradas</h2>
-					<span>03</span>
+					<span>04</span>
 				</div>
+				<a class="post-card" href={`${base}blog/gestion-superficie-ataque/`}>
+					<div>
+						<p class="post-meta"><time datetime="2026-11-29">29 nov 2026</time> · 6 min</p>
+						<h3>Lo que quedó expuesto</h3>
+						<p>De Meridiano Industrial a un piloto de telemedicina, cómo detectar una exposición, decidir qué hacer y comprobar el cierre.</p>
+					</div>
+					<span class="arrow" aria-hidden="true">↗</span>
+				</a>
 				<a class="post-card" href={`${base}blog/gestion-vulnerabilidades-amenazas/`}>
 					<div>
 						<p class="post-meta"><time datetime="2026-11-15">15 nov 2026</time> · 7 min</p>
